@@ -1,0 +1,169 @@
+﻿<Window x:Class="Graph.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Graf Teorisi - Market İçi Rota Optimizasyonu"
+        Width="1200" Height="750" Background="#FFF9FAFB">
+    <Window.Resources>
+        <Style x:Key="H1" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="14"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.15"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="6,4"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="#1D4ED8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="MinWidth" Value="160"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border CornerRadius="10" Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}" 
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="6,4"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Düğüm etiketi (mavi, kalın) -->
+        <Style x:Key="NodeLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#1D4ED8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="2,0,2,0"/>
+        </Style>
+
+        <!-- Kenar ağırlığı etiketi (kırmızı, kalın) -->
+        <Style x:Key="EdgeLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#B91C1C"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="2,0,2,0"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SOL: GRAF + ZOOM KONTROL -->
+        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel>
+                    <TextBlock Text="Market Grafı (Düğümler ve Kenarlar)" Style="{StaticResource H1}" />
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <TextBlock Text="Zoom:" Margin="8,0" VerticalAlignment="Center"/>
+                        <Slider x:Name="ZoomSlider" Minimum="0.5" Maximum="3.0" Value="1.0" Width="160"
+                                TickFrequency="0.25" IsSnapToTickEnabled="True" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding ElementName=ZoomSlider, Path=Value, StringFormat={}{0:P0}}"
+                                   Width="50" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Zoom için ScrollViewer + ScaleTransform -->
+                <ScrollViewer x:Name="GraphScroll" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="GraphScroll_PreviewMouseWheel">
+                    <Grid>
+                        <Grid.LayoutTransform>
+                            <ScaleTransform ScaleX="{Binding ElementName=ZoomSlider, Path=Value}"
+                                            ScaleY="{Binding ElementName=ZoomSlider, Path=Value}"/>
+                        </Grid.LayoutTransform>
+                        <Canvas x:Name="GraphCanvas" Background="#FAFAFA" Width="1200" Height="700"/>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- SAĞ: ÜRÜN SEÇİMİ  -->
+        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Alışveriş Listesi (Ürün Seçimi)" Style="{StaticResource H1}"/>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <UniformGrid Columns="2">
+                        <CheckBox x:Name="CbSut" Content="Süt"/>
+                        <CheckBox x:Name="CbEkmek" Content="Ekmek"/>
+                        <CheckBox x:Name="CbYumurta" Content="Yumurta"/>
+                        <CheckBox x:Name="CbPeynir" Content="Peynir"/>
+                        <CheckBox x:Name="CbYogurt" Content="Yoğurt"/>
+                        <CheckBox x:Name="CbDomates" Content="Domates"/>
+                        <CheckBox x:Name="CbSalatalik" Content="Salatalık"/>
+                        <CheckBox x:Name="CbMakarna" Content="Makarna"/>
+                        <CheckBox x:Name="CbPirinç" Content="Pirinç"/>
+                        <CheckBox x:Name="CbSeker" Content="Şeker"/>
+                        <CheckBox x:Name="CbTuz" Content="Tuz"/>
+                        <CheckBox x:Name="CbCay" Content="Çay"/>
+                        <CheckBox x:Name="CbKahve" Content="Kahve"/>
+                        <CheckBox x:Name="CbYag" Content="Ayçiçek Yağı"/>
+                        <CheckBox x:Name="CbUn" Content="Un"/>
+                        <CheckBox x:Name="CbMeyve" Content="Meyve"/>
+                        <CheckBox x:Name="CbSebze" Content="Sebze"/>
+                        <CheckBox x:Name="CbAtistirmalik" Content="Atıştırmalık"/>
+                        <CheckBox x:Name="CbTemizlik" Content="Temizlik Ürünleri"/>
+                        <CheckBox x:Name="CbKagit" Content="Kağıt Ürünleri"/>
+                    </UniformGrid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- ALT: ROTA -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Vertical" Margin="4,0,12,0">
+                    <TextBlock Text="EN İYİ ROTA:" FontWeight="Bold" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="TxtBestRoute" Text="(Hesaplandığında burada görünecek)"
+                               TextWrapping="Wrap" Foreground="#374151" FontSize="14"/>
+                </StackPanel>
+
+                <Button Grid.Column="1" x:Name="BtnFindRoute" Style="{StaticResource PrimaryButton}" 
+                        Content="ROTA BUL" Click="BtnFindRoute_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
